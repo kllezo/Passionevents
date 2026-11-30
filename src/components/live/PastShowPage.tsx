@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { MoreShows } from "@/components/live/MoreShows";
 import type { CSSProperties } from "react";
 import { Pic } from "@/components/shared/Pic";
 import { JsonLd } from "@/components/shared/JsonLd";
@@ -159,6 +161,10 @@ export function PastShowPage({ show }: { show: PastShow }) {
           </p>
         </div>
       </section>
+
+      <Suspense fallback={null}>
+        <MoreShows current={show.slug} />
+      </Suspense>
 
       <div className="bg-void py-14 text-center">
         <Link href="/concerts/events" className="font-grotesk text-xs uppercase tracking-[0.3em] text-white/60 hover:text-volt">

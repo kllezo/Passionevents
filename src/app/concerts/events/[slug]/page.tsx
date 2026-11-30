@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { MoreShows } from "@/components/live/MoreShows";
 import { notFound } from "next/navigation";
 import { getPublishedEventBySlug } from "@/lib/events";
 import { artistList } from "@/lib/event-format";
@@ -172,6 +174,10 @@ async function ShowContent({ params }: { params: PageProps<"/concerts/events/[sl
           </div>
         </section>
       )}
+
+      <Suspense fallback={null}>
+        <MoreShows current={e.slug} />
+      </Suspense>
 
       <div className="bg-void py-14 text-center">
         <Link href="/concerts/events" className="font-grotesk text-xs uppercase tracking-[0.3em] text-white/60 hover:text-volt">
