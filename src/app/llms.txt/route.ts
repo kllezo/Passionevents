@@ -73,6 +73,7 @@ export function GET() {
     `- [What we do](${u}/what-we-do): all seven services on one page`,
     `- [Founders](${u}/founders): founder P. Sai Tanush and co-founder Ramya`,
     `- [Reels](${u}/reels): the company's own Instagram reels — weddings, décor and concerts`,
+    `- [Galleries](${u}/galleries): full photo galleries from Passion Live concerts`,
     `- [Portfolio](${u}/portfolio): published event stories`,
     `- [Passion Live](${u}/concerts): concerts, artists, upcoming and past shows`,
     `- [Blog](${u}/blog): planning guides`,

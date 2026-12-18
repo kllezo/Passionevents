@@ -31,6 +31,7 @@ const nav = [
   { href: "/services", label: "Services" },
   { href: "/portfolio", label: "Portfolio" },
   { href: "/reels", label: "Reels" },
+  { href: "/galleries", label: "Galleries" },
   { href: "/blog", label: "Blog" },
   { href: "/contact", label: "Contact" },
 ];

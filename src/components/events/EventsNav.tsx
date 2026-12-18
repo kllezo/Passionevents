@@ -20,6 +20,7 @@ const links = [
   { href: "/what-we-do", label: "What we do", menu: true },
   { href: "/portfolio", label: "Portfolio" },
   { href: "/reels", label: "Reels" },
+  { href: "/galleries", label: "Galleries" },
   { href: "/concerts", label: "Concerts", live: true },
   { href: "/contact", label: "Contact" },
 ];
@@ -202,7 +203,7 @@ export function EventsNav() {
         <nav aria-label="Main" className="mx-auto flex h-20 max-w-[1600px] items-center justify-between px-5 md:h-24 md:px-10">
           <Link
             href="/"
-            className={`relative z-[95] flex items-center gap-3 rounded-full transition-colors duration-500 ${onDark && !scrolled && !open ? "bg-ivory/90 p-1" : ""}`}
+            className={`relative z-[95] flex shrink-0 items-center gap-3 rounded-full transition-colors duration-500 ${onDark && !scrolled && !open ? "bg-ivory/90 p-1" : ""}`}
             aria-label="Passion Events — home"
           >
             <Image
@@ -227,7 +228,7 @@ export function EventsNav() {
                   <UniverseLink
                     href={l.href}
                     to="live"
-                    className="group flex items-center gap-2 whitespace-nowrap px-2.5 py-2 text-[0.74rem] font-semibold uppercase tracking-[0.16em] xl:px-4 xl:text-[0.78rem] xl:tracking-[0.2em]"
+                    className="group flex items-center gap-2 whitespace-nowrap px-[0.3rem] py-2 text-[0.7rem] font-semibold uppercase tracking-[0.1em] xl:px-2.5 xl:text-[0.78rem] xl:tracking-[0.16em] 2xl:px-4 2xl:tracking-[0.2em]"
                   >
                     <span className="relative size-1.5 rounded-full bg-coral">
                       <span className="absolute inset-0 animate-ping rounded-full bg-coral/60" />
@@ -239,7 +240,7 @@ export function EventsNav() {
                     <Link
                       href={l.href}
                       aria-current={isActive(l.href) ? "page" : undefined}
-                      className="link-underline whitespace-nowrap px-2.5 py-2 text-[0.74rem] font-semibold uppercase tracking-[0.16em] xl:px-4 xl:text-[0.78rem] xl:tracking-[0.2em]"
+                      className="link-underline whitespace-nowrap px-[0.3rem] py-2 text-[0.7rem] font-semibold uppercase tracking-[0.1em] xl:px-2.5 xl:text-[0.78rem] xl:tracking-[0.16em] 2xl:px-4 2xl:tracking-[0.2em]"
                     >
                       {l.label}
                     </Link>
