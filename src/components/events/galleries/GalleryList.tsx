@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { ArrowUpRight, CalendarDays, MapPin, Search, X } from "lucide-react";
 import { galleries, galleryDateLabel, type Gallery } from "@/content/galleries";
 import { Pic } from "@/components/shared/Pic";
@@ -10,17 +11,19 @@ import { searchGalleries } from "@/lib/gallery-search";
 import { site } from "@/lib/site";
 import { useLenis } from "@/motion/SmoothScroll";
 
-const allDates = galleries.flatMap((g) => g.dates).sort();
+const allDates = [...new Set(galleries.flatMap((g) => g.dates))].sort().reverse();
 
 /**
- * Search (by event name or by date) above alternating gallery rows: photo
- * left / details right, then mirrored. Each row is one link to the gallery
- * (opens in a new tab).
+ * A search icon on a line, which opens into a name field with the event dates
+ * below it, above alternating gallery cards: photo left / details right, then
+ * mirrored. Each card is one link to the gallery (opens in a new tab).
  */
 export function GalleryList() {
+  const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [date, setDate] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const iconRef = useRef<HTMLButtonElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
   const active = text.trim() !== "" || date !== "";
@@ -29,14 +32,25 @@ export function GalleryList() {
 
   // The page gets shorter or longer: scroll-driven effects below must re-measure.
   useEffect(() => {
-    const t = window.setTimeout(() => ScrollTrigger.refresh(), 120);
+    const t = window.setTimeout(() => ScrollTrigger.refresh(), 620);
     return () => window.clearTimeout(t);
-  }, [count]);
+  }, [count, open]);
+
+  const show = () => {
+    // Focus has to happen inside the tap itself, or phones won't open the keyboard.
+    flushSync(() => setOpen(true));
+    inputRef.current?.focus();
+  };
 
   const clear = () => {
     setText("");
     setDate("");
-    inputRef.current?.focus();
+  };
+
+  const close = () => {
+    clear();
+    flushSync(() => setOpen(false));
+    iconRef.current?.focus();
   };
 
   return (
@@ -44,6 +58,9 @@ export function GalleryList() {
       <form
         role="search"
         aria-label="Find your event"
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && open) close();
+        }}
         onSubmit={(e) => {
           e.preventDefault();
           inputRef.current?.blur(); // closes the phone keyboard
@@ -52,66 +69,98 @@ export function GalleryList() {
           if (lenis) lenis.scrollTo(el, { offset: -110, duration: 1.1 });
           else window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 110);
         }}
-        className="rounded-[2rem] border border-rose/30 bg-cream/70 p-5 md:p-7"
+        className="max-w-3xl"
       >
-        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] md:gap-5">
-          <div>
-            <label htmlFor="gallery-search" className="mb-2 block text-sm font-semibold text-ink">
-              Search by event name
-            </label>
-            <div className="relative">
-              <Search aria-hidden="true" className="pointer-events-none absolute left-5 top-1/2 size-[1.15rem] -translate-y-1/2 text-rose-deep" />
-              <input
-                ref={inputRef}
-                id="gallery-search"
-                type="text"
-                inputMode="search"
-                enterKeyHint="search"
-                autoComplete="off"
-                spellCheck={false}
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder="Artist, event or venue"
-                className="h-14 w-full rounded-full! border border-ink/15 bg-ivory pl-13 pr-5 text-base text-ink outline-none! transition-colors placeholder:text-stone focus:border-rose-deep focus:ring-2 focus:ring-rose-deep/50"
-              />
+        <div className="group/search relative flex h-16 items-center">
+          <button
+            ref={iconRef}
+            type="button"
+            onClick={show}
+            aria-label="Search events"
+            aria-expanded={open}
+            aria-controls="gallery-search-options"
+            className={`flex h-full shrink-0 items-center rounded-sm text-ink transition-colors duration-300 hover:text-rose-deep ${open ? "w-12" : "w-40"}`}
+          >
+            <Search aria-hidden="true" strokeWidth={1.5} className="size-7" />
+          </button>
+          <div inert={!open} className={`flex h-full min-w-0 flex-1 items-center transition-opacity duration-500 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+            <input
+              ref={inputRef}
+              id="gallery-search"
+              type="text"
+              inputMode="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              spellCheck={false}
+              aria-label="Event name"
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+                setDate("");
+              }}
+              placeholder="Event or artist name"
+              className="h-full w-full min-w-0 bg-transparent font-serif text-2xl text-ink outline-none! placeholder:text-stone md:text-3xl"
+            />
+            <button type="button" onClick={close} aria-label="Close search" className="grid size-12 shrink-0 place-items-center rounded-full text-ink transition-colors hover:text-rose-deep">
+              <X aria-hidden="true" strokeWidth={1.5} className="size-6" />
+            </button>
+          </div>
+          <span
+            aria-hidden="true"
+            className={`absolute bottom-0 left-0 h-px bg-ink/50 transition-[width,background-color] duration-700 ease-[var(--ease-silk)] group-focus-within/search:bg-rose-deep motion-reduce:transition-none ${open ? "w-full" : "w-40"}`}
+          />
+        </div>
+
+        <div
+          id="gallery-search-options"
+          inert={!open}
+          className={`-mx-1 grid transition-[grid-template-rows,opacity] duration-500 ease-[var(--ease-silk)] motion-reduce:transition-none ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div role="group" aria-labelledby="gallery-dates" className="px-1 pb-1 pt-6">
+              <p id="gallery-dates" className="text-sm text-stone">
+                Or choose the event date
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2.5">
+                {allDates.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    aria-pressed={date === d}
+                    onClick={() => {
+                      setText("");
+                      setDate(date === d ? "" : d);
+                    }}
+                    className={`min-h-11 rounded-full! border px-5 text-sm font-semibold transition-colors duration-300 ${
+                      date === d ? "border-rose-deep bg-rose-deep text-ivory" : "border-rose/50 text-ink hover:border-rose-deep hover:text-rose-deep"
+                    }`}
+                  >
+                    {formatShort(d, true)}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-          <div>
-            <label htmlFor="gallery-date" className="mb-2 block text-sm font-semibold text-ink">
-              Or by event date
-            </label>
-            <input
-              id="gallery-date"
-              type="date"
-              min={allDates[0]}
-              max={allDates[allDates.length - 1]}
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="h-14 w-full min-w-0 appearance-none rounded-full! border border-ink/15 bg-ivory px-5 text-left text-base text-ink outline-none! transition-colors focus:border-rose-deep focus:ring-2 focus:ring-rose-deep/50"
-            />
-          </div>
         </div>
-        <div className="mt-4 flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          <p role="status" className="text-sm text-stone">
-            {active ? (count === 0 ? "No matching gallery" : `${count} ${count === 1 ? "gallery" : "galleries"} found`) : `${count} galleries`}
-          </p>
-          {active && (
-            <button type="button" onClick={clear} className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-rose-deep transition-colors hover:bg-blush/40">
-              <X aria-hidden="true" className="size-4" /> Clear search
-            </button>
-          )}
-        </div>
+        <p role="status" className={active && count > 0 ? "mt-5 text-sm text-stone" : "sr-only"}>
+          {active ? (count === 0 ? "No matching gallery" : `${count} ${count === 1 ? "gallery" : "galleries"} found`) : ""}
+        </p>
       </form>
 
       <div ref={resultsRef}>
       {count > 0 ? (
-        <ol className="mt-16 space-y-24 md:mt-24 md:space-y-32 lg:space-y-40">
+        <ol className="mt-12 space-y-10 md:mt-16 md:space-y-14 lg:space-y-20">
           {found.map((g, i) => (
             <GalleryRow key={g.slug} g={g} i={i} n={galleries.indexOf(g) + 1} />
           ))}
         </ol>
       ) : (
-        <NoMatch onClear={clear} />
+        <NoMatch
+            onClear={() => {
+              clear();
+              inputRef.current?.focus();
+            }}
+          />
       )}
       </div>
     </>
@@ -154,8 +203,7 @@ function GalleryRow({ g, i, n: num }: { g: Gallery; i: number; n: number }) {
       mm.add(media.ok, () => {
         const tl = gsap.timeline({ paused: true });
         tl.fromTo(el.querySelectorAll("[data-rise]"), { autoAlpha: 0, y: 36 }, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.09, ease: "expo.out" }, 0.25)
-          .fromTo(el.querySelectorAll("[data-rule]"), { scaleX: 0 }, { scaleX: 1, duration: 1.3, stagger: 0.1, ease: "power3.inOut" }, 0.35)
-          .fromTo(el.querySelector("[data-frame]"), { autoAlpha: 0, x: flip ? -28 : 28, y: 28 }, { autoAlpha: 1, x: 0, y: 0, duration: 1.6, ease: "expo.out" }, 0.5);
+          .fromTo(el.querySelectorAll("[data-rule]"), { scaleX: 0 }, { scaleX: 1, duration: 1.3, stagger: 0.1, ease: "power3.inOut" }, 0.35);
         return whenVisible(el, () => tl.play());
       });
     },
@@ -169,20 +217,11 @@ function GalleryRow({ g, i, n: num }: { g: Gallery; i: number; n: number }) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`${g.title}, ${date}, ${g.venues.join(" and ")}. Open the photo gallery on ${g.host} (opens in a new tab)`}
-        className="group grid items-center gap-y-9 rounded-[2rem] outline-none focus-visible:ring-2 focus-visible:ring-rose-deep focus-visible:ring-offset-8 focus-visible:ring-offset-ivory lg:grid-cols-12 lg:gap-x-16"
+        className="group grid items-center rounded-[2rem]! border border-rose/60 bg-paper p-3 shadow-[0_30px_70px_-45px_rgb(94_52_64/0.5)] outline-none transition-[border-color,box-shadow] duration-700 ease-[var(--ease-silk)] hover:border-rose-deep hover:shadow-[0_40px_90px_-40px_rgb(94_52_64/0.6)] focus-visible:ring-2 focus-visible:ring-rose-deep focus-visible:ring-offset-4 focus-visible:ring-offset-ivory md:p-4 lg:grid-cols-12"
       >
         {/* Photo */}
         <div className={`relative lg:col-span-7 ${flip ? "lg:order-2" : ""}`}>
-          <span
-            data-frame=""
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 hidden rounded-[2rem] border border-rose/35 transition-transform duration-[1.2s] ease-[var(--ease-silk)] md:block ${
-              flip
-                ? "-translate-x-4 translate-y-4 group-hover:-translate-x-6 group-hover:translate-y-6"
-                : "translate-x-4 translate-y-4 group-hover:translate-x-6 group-hover:translate-y-6"
-            }`}
-          />
-          <div className="relative overflow-hidden rounded-[2rem] shadow-[0_40px_80px_-40px_rgb(94_52_64/0.45)] transition-[transform,box-shadow] duration-[1.2s] ease-[var(--ease-silk)] [transform:translateZ(0)] group-hover:-translate-y-1.5 group-hover:shadow-[0_50px_100px_-40px_rgb(94_52_64/0.6)]">
+          <div className="relative overflow-hidden rounded-[1.25rem] [transform:translateZ(0)]">
             <ImageReveal shape="up" className="aspect-[4/3] w-full bg-graphite md:aspect-[16/11]">
               <Pic
                 image={g.cover}
@@ -209,14 +248,14 @@ function GalleryRow({ g, i, n: num }: { g: Gallery; i: number; n: number }) {
         </div>
 
         {/* Details: event name, date, venue */}
-        <div className={`lg:col-span-5 ${flip ? "lg:order-1 lg:pl-4" : "lg:pr-4"}`}>
+        <div className={`px-3 pb-5 pt-8 md:px-6 md:pb-7 lg:col-span-5 lg:px-10 lg:py-8 xl:px-14 ${flip ? "lg:order-1" : ""}`}>
           <p data-rise="" className="flex items-baseline gap-4">
             <span className="font-serif text-5xl font-light italic leading-none text-rose md:text-6xl">{n}</span>
             <span className="eyebrow text-rose-deep">Photo gallery</span>
           </p>
           <h2
             data-rise=""
-            className="mt-6 font-serif text-[clamp(2.2rem,4.2vw,3.9rem)] font-light leading-[1.02] tracking-[-0.02em] text-ink transition-colors duration-500 group-hover:text-rose-deep"
+            className="mt-6 font-serif text-[clamp(2.2rem,3.7vw,3.9rem)] font-light leading-[1.02] tracking-[-0.02em] text-ink transition-colors duration-500 group-hover:text-rose-deep"
           >
             {g.title}
           </h2>
@@ -261,5 +300,5 @@ function GalleryRow({ g, i, n: num }: { g: Gallery; i: number; n: number }) {
   );
 }
 
-const formatShort = (iso: string) =>
-  new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).format(new Date(`${iso}T12:00:00+05:30`));
+const formatShort = (iso: string, withYear = false) =>
+  new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}), timeZone: "Asia/Kolkata" }).format(new Date(`${iso}T12:00:00+05:30`));
