@@ -53,10 +53,10 @@ export default function GalleriesPage() {
               </RevealText>
             </div>
             <p className="max-w-md text-lg leading-relaxed text-stone lg:col-span-4 lg:justify-self-end">
-              Complete photo sets from our concerts — the stage, the artists and the crowd. Tap a gallery to open every photo.
+              Complete photo sets from our concerts — the stage, the artists and the crowd. Find your event by name or date, then tap it to open every photo.
             </p>
           </div>
-          <div className="mt-20 md:mt-28">
+          <div className="mt-14 md:mt-20">
             <GalleryList />
           </div>
         </div>
