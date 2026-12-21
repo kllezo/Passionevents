@@ -21,6 +21,7 @@ const links = [
   { href: "/portfolio", label: "Portfolio" },
   { href: "/reels", label: "Reels" },
   { href: "/galleries", label: "Galleries" },
+  { href: "/work-with-us", label: "Work with us" },
   { href: "/concerts", label: "Concerts", live: true },
   { href: "/contact", label: "Contact" },
 ];
@@ -200,7 +201,7 @@ export function EventsNav() {
           hidden && !open ? "-translate-y-full" : "translate-y-0"
         } ${scrolled && !open ? "bg-ivory/80 shadow-[0_1px_0_rgb(23_19_17/0.06)] backdrop-blur-md" : "bg-transparent"} ${onDark && !scrolled && !open ? "text-ivory" : "text-ink"}`}
       >
-        <nav aria-label="Main" className="mx-auto flex h-20 max-w-[1600px] items-center justify-between px-5 md:h-24 md:px-10">
+        <nav aria-label="Main" className="mx-auto flex h-20 max-w-[1600px] items-center justify-between px-5 md:h-24 md:px-10 lg:px-6 xl:px-10">
           <Link
             href="/"
             className={`relative z-[95] flex shrink-0 items-center gap-3 rounded-full transition-colors duration-500 ${onDark && !scrolled && !open ? "bg-ivory/90 p-1" : ""}`}
@@ -220,7 +221,7 @@ export function EventsNav() {
             {links.map((l) => (
               <li
                 key={l.href}
-                className={`relative ${l.href === "/" ? "hidden xl:block" : ""}`}
+                className={`relative ${l.href === "/" ? "hidden 2xl:block" : ""}`}
                 onMouseEnter={() => l.menu && setServicesOpen(true)}
                 onMouseLeave={() => l.menu && setServicesOpen(false)}
               >
@@ -228,7 +229,7 @@ export function EventsNav() {
                   <UniverseLink
                     href={l.href}
                     to="live"
-                    className="group flex items-center gap-2 whitespace-nowrap px-[0.3rem] py-2 text-[0.7rem] font-semibold uppercase tracking-[0.1em] xl:px-2.5 xl:text-[0.78rem] xl:tracking-[0.16em] 2xl:px-4 2xl:tracking-[0.2em]"
+                    className="group flex items-center gap-2 whitespace-nowrap px-[0.25rem] py-2 text-[0.7rem] font-semibold uppercase tracking-[0.07em] xl:px-2.5 xl:text-[0.78rem] xl:tracking-[0.16em] 2xl:px-4 2xl:tracking-[0.2em]"
                   >
                     <span className="relative size-1.5 rounded-full bg-coral">
                       <span className="absolute inset-0 animate-ping rounded-full bg-coral/60" />
@@ -240,7 +241,7 @@ export function EventsNav() {
                     <Link
                       href={l.href}
                       aria-current={isActive(l.href) ? "page" : undefined}
-                      className="link-underline whitespace-nowrap px-[0.3rem] py-2 text-[0.7rem] font-semibold uppercase tracking-[0.1em] xl:px-2.5 xl:text-[0.78rem] xl:tracking-[0.16em] 2xl:px-4 2xl:tracking-[0.2em]"
+                      className="link-underline whitespace-nowrap px-[0.25rem] py-2 text-[0.7rem] font-semibold uppercase tracking-[0.07em] xl:px-2.5 xl:text-[0.78rem] xl:tracking-[0.16em] 2xl:px-4 2xl:tracking-[0.2em]"
                     >
                       {l.label}
                     </Link>
@@ -301,7 +302,7 @@ export function EventsNav() {
           </ul>
 
           <div className="flex items-center gap-3">
-            <div className="hidden lg:block">
+            <div className="hidden shrink-0 lg:ml-2 lg:block">
               <EventsButton href="/contact#enquire" variant={onDark && !scrolled ? "ivory" : "solid"}>
                 Plan your event
               </EventsButton>

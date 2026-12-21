@@ -25,6 +25,7 @@ const staticRoutes = [
   "/founders",
   "/reels",
   "/galleries",
+  "/work-with-us",
   "/blog",
   "/contact",
   "/concerts",

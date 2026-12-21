@@ -33,6 +33,7 @@ const nav = [
   { href: "/reels", label: "Reels" },
   { href: "/galleries", label: "Galleries" },
   { href: "/blog", label: "Blog" },
+  { href: "/work-with-us", label: "Work with us" },
   { href: "/contact", label: "Contact" },
 ];
 
