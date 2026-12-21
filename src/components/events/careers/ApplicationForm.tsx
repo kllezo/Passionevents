@@ -140,7 +140,21 @@ export function ApplicationForm() {
   );
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-14" aria-label="Internship application">
+    <form
+      ref={formRef}
+      onSubmit={onSubmit}
+      onChange={(e) => {
+        // Clear a field's message as soon as its answer changes.
+        const n = (e.target as unknown as HTMLInputElement).name;
+        const k = n === "otherLanguage" ? "languages" : n === "resumeInChat" ? "resume" : n;
+        if (errors[k])
+          setErrors((prev) => {
+            const next = { ...prev };
+            delete next[k];
+            return next;
+          });
+      }}
+      noValidate className="space-y-14" aria-label="Internship application">
       {group(
         "01",
         "About you",
