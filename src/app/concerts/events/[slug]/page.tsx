@@ -8,6 +8,7 @@ import { artistList } from "@/lib/event-format";
 import { EVENT_STATUS_LABEL, type EventStatus } from "@/lib/constants";
 import { pageMetadata, breadcrumbJsonLd } from "@/lib/seo";
 import { site } from "@/lib/site";
+import { galleries } from "@/content/galleries";
 import { MediaImage } from "@/components/shared/MediaImage";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { StageCanvas } from "@/components/live/StageCanvas";
@@ -63,6 +64,12 @@ async function ShowContent({ params }: { params: PageProps<"/concerts/events/[sl
   const cover = e.coverUrl ?? e.posterUrl ?? null;
   const canBook = e.bookingUrl && !["SOLD_OUT", "CANCELLED", "COMPLETED"].includes(e.eventStatus);
 
+  // Once the night is over, its full photo gallery takes the place of the ticket button.
+  const night = e.startsAt ? new Date(e.startsAt.getTime() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10) : "";
+  const gallery = e.eventStatus === "COMPLETED" ? galleries.find((g) => g.dates.includes(night) && artists.some((a) => g.title.toLowerCase().includes(a.toLowerCase()))) : undefined;
+
+  const description = e.eventStatus === "COMPLETED" ? e.description.split(/\n{2,}/).filter((x) => !/^tickets\b/i.test(x.trim())).join("\n\n") : e.description;
+
   const jsonLd = [
     breadcrumbJsonLd([
       { name: "Passion Live", path: "/concerts" },
@@ -81,10 +88,10 @@ async function ShowContent({ params }: { params: PageProps<"/concerts/events/[sl
             eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
             ...(e.venue || e.city ? { location: { "@type": "Place", name: e.venue || e.city, address: { "@type": "PostalAddress", addressLocality: e.city, addressCountry: "IN" } } } : {}),
             ...(poster ? { image: [`${site.url}${poster}`] } : {}),
-            description: e.summary || e.description.slice(0, 300),
+            description: e.summary || description.slice(0, 300),
             ...(artists.length ? { performer: artists.map((a) => ({ "@type": "PerformingGroup", name: a })) } : {}),
             organizer: { "@type": "Organization", name: "Passion Live", url: `${site.url}/concerts` },
-            ...(e.bookingUrl ? { offers: { "@type": "Offer", url: e.bookingUrl, availability: e.eventStatus === "SOLD_OUT" ? "https://schema.org/SoldOut" : "https://schema.org/InStock" } } : {}),
+            ...(e.bookingUrl && e.eventStatus !== "COMPLETED" ? { offers: { "@type": "Offer", url: e.bookingUrl, availability: e.eventStatus === "SOLD_OUT" ? "https://schema.org/SoldOut" : "https://schema.org/InStock" } } : {}),
           },
         ]
       : []),
@@ -146,6 +153,11 @@ async function ShowContent({ params }: { params: PageProps<"/concerts/events/[sl
                   Book tickets
                 </LiveButton>
               )}
+              {gallery && (
+                <LiveButton href={gallery.url} external>
+                  See the photos
+                </LiveButton>
+              )}
               <LiveButton href="/concerts/events" variant="outline">
                 All shows
               </LiveButton>
@@ -154,11 +166,11 @@ async function ShowContent({ params }: { params: PageProps<"/concerts/events/[sl
         </div>
       </header>
 
-      {(e.summary || e.description) && (
+      {(e.summary || description) && (
         <section className="bg-void py-20 md:py-28">
           <div className="mx-auto grid max-w-[1700px] gap-10 px-5 md:px-10 lg:grid-cols-12">
             {e.summary && <p className="font-display text-3xl uppercase leading-tight text-white md:text-5xl lg:col-span-5">{e.summary}</p>}
-            <div className="whitespace-pre-line font-grotesk text-lg leading-relaxed text-fog lg:col-span-6 lg:col-start-7">{e.description}</div>
+            <div className="whitespace-pre-line font-grotesk text-lg leading-relaxed text-fog lg:col-span-6 lg:col-start-7">{description}</div>
           </div>
         </section>
       )}

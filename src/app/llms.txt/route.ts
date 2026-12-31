@@ -7,6 +7,7 @@ import { foundersList } from "@/content/founders";
 import { areas } from "@/content/areas";
 import { posts } from "@/content/blog";
 import { pastShows } from "@/content/shows";
+import { galleries, galleryDateLabel } from "@/content/galleries";
 import { brandQas, catalogue, cityProfiles, serviceQas } from "@/content/qa";
 
 /**
@@ -48,6 +49,12 @@ export function GET() {
     "## Past shows with photos",
     "",
     ...pastShows.map((s) => `- [${s.title}](${u}/concerts/events/${s.slug}): ${s.artist}, ${s.venue}, ${s.area}, ${s.city}, ${s.date}. Photos: ${s.credit}.`),
+    "",
+    "## Full photo galleries for guests",
+    "",
+    `Guests can find their event by name or date at ${u}/galleries.`,
+    "",
+    ...galleries.map((g) => `- ${g.title}, ${galleryDateLabel(g.dates)}, ${g.venues.join(" and ")}: ${g.url}`),
     "",
     "## Founders",
     "",

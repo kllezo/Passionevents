@@ -13,10 +13,21 @@ export type PublicEvent = Event & { media: Media[] };
  */
 const published = { status: "PUBLISHED" } as const;
 
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000; // India has no daylight saving
+
+/** Midnight today in India, whatever timezone the server runs in. */
 function startOfToday() {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d;
+  const ist = new Date(Date.now() + IST_OFFSET_MS);
+  return new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate()) - IST_OFFSET_MS);
+}
+
+/**
+ * A show whose date has passed reads as completed even if the admin status was
+ * never changed, so no page keeps offering tickets for it.
+ */
+function withLiveStatus<T extends { startsAt: Date | null; endsAt: Date | null; eventStatus: string }>(e: T): T {
+  const over = (e.endsAt ?? e.startsAt) && (e.endsAt ?? e.startsAt)! < startOfToday();
+  return over && ["ANNOUNCED", "ON_SALE", "SOLD_OUT"].includes(e.eventStatus) ? { ...e, eventStatus: "COMPLETED" } : e;
 }
 
 export async function getUpcomingLiveEvents(limit = 24): Promise<PublicEvent[]> {
@@ -36,7 +47,7 @@ export async function getUpcomingLiveEvents(limit = 24): Promise<PublicEvent[]> 
 
 export async function getPastLiveEvents(limit = 24): Promise<PublicEvent[]> {
   await connection();
-  return db.event.findMany({
+  const rows = await db.event.findMany({
     where: {
       ...published,
       experience: "LIVE",
@@ -46,6 +57,7 @@ export async function getPastLiveEvents(limit = 24): Promise<PublicEvent[]> {
     include: { media: { orderBy: { sortOrder: "asc" } } },
     take: limit,
   });
+  return rows.map(withLiveStatus);
 }
 
 export async function getPortfolioEvents(category?: string): Promise<PublicEvent[]> {
@@ -59,10 +71,11 @@ export async function getPortfolioEvents(category?: string): Promise<PublicEvent
 
 export async function getPublishedEventBySlug(slug: string, experience: "EVENTS" | "LIVE") {
   await connection();
-  return db.event.findFirst({
+  const row = await db.event.findFirst({
     where: { ...published, slug, experience },
     include: { media: { orderBy: { sortOrder: "asc" } } },
   });
+  return row && withLiveStatus(row);
 }
 
 export type VerifiedArtist = {
